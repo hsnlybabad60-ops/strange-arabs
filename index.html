@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="theme-color" content="#14213d"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>استرنج العرب</title>
+<style>
+/* ===== الألوان (عدّلها من هنا) ===== */
+:root{--bg:#14213d;--card:#1d2f57;--gold:#e0b04a;--txt:#f5efe0;--cell1:#c9a56a;--cell2:#b88f52}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:Tahoma,"Noto Naskh Arabic",sans-serif;height:100vh;overflow:hidden}
+button{font-family:inherit}
+.s{display:none;height:100%;padding:16px;flex-direction:column;align-items:center;overflow-y:auto}
+.s.on{display:flex}
+h1{color:var(--gold);margin:14px 0 0;font-size:2.4rem}
+.sub{letter-spacing:5px;opacity:.7;margin:0 0 22px}
+.b{width:100%;max-width:340px;padding:15px;margin:6px 0;border:0;border-radius:14px;background:var(--gold);color:var(--bg);font-size:1.1rem;font-weight:700}
+.b.g{background:#2b4380;color:var(--txt)}
+.ch{padding:10px 16px;border-radius:20px;border:2px solid var(--gold);background:none;color:var(--txt);margin:4px;font-size:1rem}
+.ch.on{background:var(--gold);color:var(--bg)}
+#bd{direction:ltr;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:min(94vw,56vh);background:var(--bd,#0b1426);padding:3px;border-radius:10px;margin:8px 0}
+.c{aspect-ratio:1;background:var(--cell1);display:flex;align-items:center;justify-content:center;position:relative;border-radius:4px}
+.c:nth-child(even){background:var(--cell2)}
+.c.h::after{content:"";width:34%;height:34%;border-radius:50%;background:#2fb866;box-shadow:0 0 10px #3f9;position:absolute}
+.p{width:78%;height:78%;border-radius:50%;display:block;position:relative;z-index:1;transition:.15s}
+.p1{background:radial-gradient(circle at 35% 30%,#fff,#d8cdb4);box-shadow:0 2px 4px #0006}
+.p2{background:radial-gradient(circle at 35% 30%,#666,#111);box-shadow:0 2px 4px #0008}
+.p.s{outline:3px solid #3fd;transform:scale(1.08)}
+.bar{display:flex;justify-content:space-between;align-items:center;width:min(94vw,56vh);padding:8px 14px;border-radius:12px;background:var(--card)}
+.bar.a{outline:2px solid var(--gold)}
+.tm{font:700 1.4rem monospace}
+#nc{font-size:.9rem;opacity:.8;margin-top:4px;min-height:1.2em}
+#st{margin:6px 0;min-height:1.5em;text-align:center;color:var(--gold)}
+body.train .bar,body.train #nc{display:none}
+.ov{display:none;position:fixed;inset:0;background:#000c;align-items:center;justify-content:center;flex-direction:column;z-index:9;text-align:center;padding:20px}
+.ov.on{display:flex}
+.ov h2{color:var(--gold);font-size:1.8rem;margin:0 0 6px}
+#toast{position:fixed;top:42%;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--bg);padding:12px 22px;border-radius:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}
+#toast.on{opacity:1}
+.card{background:var(--card);border-radius:12px;padding:12px 14px;margin:7px 0;width:100%;max-width:420px;line-height:1.7}
+.card h3{margin:0 0 4px;color:var(--gold)}
+.mb{direction:ltr;display:inline-grid;gap:2px;margin:4px 8px;background:#0b1426;padding:2px}
+.mb div{width:28px;height:28px;background:var(--cell1);display:flex;align-items:center;justify-content:center}
+.mb .p{width:80%;height:80%}
+.p{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:7vw}
+.sl{animation:sl .22s ease-out}@keyframes sl{from{transform:translate(var(--dx),var(--dy))}to{transform:none}}
+</style>
+</head>
+<body>
+
+<!-- ===== الشاشات ===== -->
+<div id="home" class="s on">
+  <h1>استرنج العرب</h1>
+  <p class="sub">STRANGE ARABS</p>
+  <div style="color:var(--gold);letter-spacing:10px">✦ ❖ ✦</div>
+  <p>🪙 عملات العرب: <b id="coins"></b></p>
+  <button class="b" onclick="goSetup('pvp')">لعب على نفس الهاتف</button>
+  <button class="b" onclick="goSetup('ai')">ضد الذكاء الاصطناعي</button>
+  <button class="b" onclick="startDaily()">📅 التحدي اليومي</button>
+  <button class="b g" onclick="shop()">🛒 المتجر</button>
+  <button class="b g" onclick="profile()">👤 الملف الشخصي</button>
+  <button class="b g" id="snd" onclick="S.mute=!S.mute;save();sndUI()"></button>
+  <button class="b g" onclick="openHow('home')">كيف تلعب؟</button>
+  <button class="b g" onclick="startTrain()">تدرّب الآن</button>
+</div>
+
+<div id="setup" class="s">
+  <h1 style="font-size:1.6rem">اختر المباراة</h1>
+  <p>نوع اللعب</p>
+  <div>
+    <button class="ch" data-k="mode" data-v="pvp">لاعب ضد لاعب</button>
+    <button class="ch" data-k="mode" data-v="ai">ضد الذكاء الاصطناعي (سهل)</button>
+  </div>
+  <p>مستوى الذكاء (لوضع AI)</p>
+  <div>
+    <button class="ch" data-k="lvl" data-v="1">1 سهل</button>
+    <button class="ch" data-k="lvl" data-v="2">2 متوسط</button>
+    <button class="ch" data-k="lvl" data-v="3">3 صعب</button>
+    <button class="ch" data-k="lvl" data-v="4">4 يتعلّم 🧠</button>
+  </div>
+  <p id="lm" style="color:var(--gold)"></p>
+  <p>الوقت لكل لاعب</p>
+  <div>
+    <button class="ch" data-k="mins" data-v="5">5 دقائق</button>
+    <button class="ch" data-k="mins" data-v="10">10 دقائق</button>
+    <button class="ch" data-k="mins" data-v="15">15 دقيقة</button>
+  </div>
+  <button class="b" style="margin-top:24px" onclick="startGame()">ابدأ المباراة</button>
+  <button class="b g" onclick="home()">رجوع</button>
+</div>
+
+<div id="game" class="s">
+  <div class="bar" id="b1"><span>⚪ الأبيض (<b id="n1"></b>)</span><span class="tm" id="t1"></span></div>
+  <div id="bd"></div>
+  <div class="bar" id="b2"><span>⚫ الأسود (<b id="n2"></b>)</span><span class="tm" id="t2"></span></div>
+  <div id="nc"></div>
+  <div id="st"></div>
+  <button class="b" id="stp" style="display:none" onclick="endTurn()">توقف عن الأكل</button>
+  <button class="b g" onclick="pause()">☰ قائمة</button>
+</div>
+
+<div id="shop" class="s">
+  <h1 style="font-size:1.6rem">المتجر</h1>
+  <p>🪙 <b id="co2"></b></p>
+  <div id="shopc" style="width:100%;display:flex;flex-direction:column;align-items:center"></div>
+  <button class="b g" onclick="home()">رجوع</button>
+</div>
+
+<div id="prof" class="s">
+  <h1 style="font-size:1.6rem">الملف الشخصي</h1>
+  <div id="pc" style="width:100%;max-width:420px"></div>
+  <button class="b g" onclick="home()">رجوع</button>
+</div>
+
+<div id="how" class="s">
+  <h1 style="font-size:1.6rem">كيف تلعب؟</h1>
+  <div id="howc" style="width:100%;display:flex;flex-direction:column;align-items:center"></div>
+  <button class="b" onclick="startTrain()">تدرّب الآن</button>
+  <button class="b g" onclick="back()">رجوع</button>
+</div>
+
+<!-- ===== النوافذ ===== -->
+<div id="ovP" class="ov">
+  <h2>إيقاف مؤقت</h2>
+  <button class="b" onclick="resume()">متابعة</button>
+  <button class="b g" onclick="openHow('game')">كيف تلعب؟</button>
+  <button class="b g" onclick="resign()">استسلام</button>
+  <button class="b g" onclick="home()">الرئيسية</button>
+</div>
+<div id="ovE" class="ov">
+  <h2 id="et"></h2>
+  <p id="el"></p>
+  <p id="er" style="opacity:.8"></p>
+  <button class="b" onclick="G&&G.daily?startDaily():startGame()">إعادة المباراة</button>
+  <button class="b g" onclick="home()">العودة للرئيسية</button>
+</div>
+<div id="ovT" class="ov">
+  <h2>أحسنت! أصبحت جاهزًا للعب.</h2>
+  <button class="b" onclick="goSetup('pvp')">ابدأ المباراة</button>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ===== 1) المتغيرات العامة ===== */
+const $=id=>document.getElementById(id);
+const N={1:'الأبيض',2:'الأسود'};
+const DIRS=[[-1,0],[1,0],[0,-1],[0,1]]; // أعلى، أسفل، يسار، يمين فقط (لا قطري)
+let G=null, cfg={mode:'pvp',mins:5,lvl:1}, prev='home', tm=null, last=Date.now();
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ===== 2) التنقل بين الشاشات ===== */
+function show(n){document.querySelectorAll('.s').forEach(e=>e.classList.remove('on'));$(n).classList.add('on')}
+function ov(id){hideOv();$(id).classList.add('on')}
+function hideOv(){document.querySelectorAll('.ov').forEach(e=>e.classList.remove('on'))}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1600)}
+function home(){clearInterval(tm);G=null;hideOv();coinsUI();show('home')}
+function goSetup(m){cfg.mode=m;hideOv();sync();show('setup')}
+function sync(){document.querySelectorAll('.ch').forEach(e=>e.classList.toggle('on',String(cfg[e.dataset.k])===e.dataset.v));$('lm').textContent=cfg.mode=='ai'&&cfg.lvl==4?'🧠 مستوى تعلّمه: '+S.ai.lv+' / 50 — يرتفع كلما هزمتَه':''}
+document.querySelectorAll('.ch').forEach(e=>e.onclick=()=>{cfg[e.dataset.k]=e.dataset.k=='mode'?e.dataset.v:+e.dataset.v;sync()});
+
+/* ===== 3) قواعد اللعبة (القلب) ===== */
+// التوزيع الابتدائي: 12 أبيض + 12 أسود والوسط فارغ
+function startBoard(){
+  const b=[];
+  for(let r=0;r<5;r++){b.push([]);for(let c=0;c<5;c++)b[r].push(r<2?1:r>2?2:c<2?1:c>2?2:0)}
+  return b;
+}
+// الحركات الممكنة لحجر: s = خطوات، j = قفزات [الهدف، الحجر المأكول]
+function moves(b,r,c,p){
+  const s=[],j=[];
+  for(const[d,e]of DIRS){
+    const a=r+d,k=c+e;
+    if(a<0||a>4||k<0||k>4)continue;
+    if(b[a][k]==0)s.push([a,k]);
+    else if(b[a][k]!=p){
+      const x=a+d,y=k+e;
+      if(x>=0&&x<5&&y>=0&&y<5&&b[x][y]==0)j.push([x,y,a,k]);
+    }
+  }
+  return{s,j};
+}
+function hasMoves(p){
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++)if(G.b[r][c]==p){const m=moves(G.b,r,c,p);if(m.s.length||m.j.length)return true}
+  return false;
+}
+function newGame(o){
+  return Object.assign({b:startBoard(),turn:1,mins:cfg.mins,t:[cfg.mins*60000,cfg.mins*60000],nocap:0,chain:null,sel:null,over:false,paused:false,got:{},info:{caps:0,stepped:false}},o);
+}
+
+/* ===== 4) بدء المباراة والمؤقت ===== */
+function startGame(){
+  clearInterval(tm);hideOv();
+  G=newGame({ai:cfg.mode=='ai',aiP:1,lvl:cfg.lvl,hist:[]});
+  G.turn=Math.random()<.5?1:2; // البادئ عشوائي
+  document.body.classList.remove('train');
+  show('game');render();
+  toast('يبدأ: '+N[G.turn]);
+  last=Date.now();tm=setInterval(tick,250);
+  maybeAI();
+}
+function tick(){
+  const n=Date.now(),d=n-last;last=n;
+  if(!G||G.over||G.paused||G.train)return;
+  G.t[G.turn-1]-=d;
+  if(G.mins>=10)G.nocap+=d; // قاعدة الخمس دقائق في 10 و15 فقط
+  if(G.t[G.turn-1]<=0){G.t[G.turn-1]=0;return fin(3-G.turn,'انتهى وقت '+N[G.turn])}
+  if(G.mins>=10&&G.nocap>=300000)return fin(0,'مرّت 5 دقائق دون أي أكل');
+  clocks();
+}
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function clocks(){
+  $('t1').textContent=mmss(G.t[0]);$('t2').textContent=mmss(G.t[1]);
+  $('b1').classList.toggle('a',G.turn==1);$('b2').classList.toggle('a',G.turn==2);
+  $('nc').textContent=G.mins>=10?'⏳ بلا أكل: '+mmss(G.nocap)+' / 05:00':'';
+}
+
+/* ===== 5) اللمس والحركة والأكل ===== */
+function tap(r,c){
+  const g=G;
+  if(!g||g.over||g.paused||(g.ai&&g.turn==g.aiP))return;
+  const p=g.turn;
+  if(g.sel){
+    const m=moves(g.b,g.sel[0],g.sel[1],p);
+    const j=m.j.find(x=>x[0]==r&&x[1]==c);
+    if(j)return jump(j);
+    if(!g.chain&&m.s.some(x=>x[0]==r&&x[1]==c))return step(r,c);
+  }
+  if(!g.chain){g.sel=g.b[r][c]==p?[r,c]:null;render()}
+}
+function step(r,c){
+  const[a,k]=G.sel;
+  G.b[r][c]=G.turn;G.b[a][k]=0;
+  G.info.stepped=true;sfx('m');G.mv=[a,k,r,c];
+  endTurn();
+}
+function jump(j){
+  const g=G,p=g.turn,[a,k]=g.sel;
+  g.b[a][k]=0;g.b[j[2]][j[3]]=0;g.b[j[0]][j[1]]=p; // القفز وإزالة حجر الخصم
+  g.nocap=0;g.info.caps++;g.sel=[j[0],j[1]];sfx('c');g.mv=[a,k,j[0],j[1]];
+  const dd=[Math.sign(j[0]-a),Math.sign(j[1]-k)].join();if(g.info.dir&&g.info.dir!=dd)g.info.turned=true;g.info.dir=dd;
+  if(!g.train&&!g.b.some(r=>r.includes(3-p))){if(g.ai&&p!=g.aiP)gain('الحاسمة');return fin(p,'أُزيلت كل أحجار الخصم')}
+  if(moves(g.b,j[0],j[1],p).j.length){ // أكل متتابع اختياري
+    g.chain=g.sel;render();
+    if(g.ai&&p==g.aiP)setTimeout(()=>{ // الذكاء يكمل الخطة التي اختارها
+      if(G!==g||g.over)return;
+      const t=g.plan&&g.plan.shift();
+      const j=t&&moves(g.b,g.sel[0],g.sel[1],p).j.find(x=>x[0]==t[0]&&x[1]==t[1]);
+      j?jump(j):endTurn();
+    },700);
+  }else endTurn();
+}
+function endTurn(){
+  const g=G;
+  if(!g||g.over)return;
+  g.chain=null;g.sel=null;
+  if(g.train)return trainCheck();
+  award(g);g.info={caps:0,stepped:false};
+  g.turn=3-g.turn;
+  if(!hasMoves(g.turn)){
+    toast('لا حركة لدى '+N[g.turn]+'، يُمرَّر الدور');
+    g.turn=3-g.turn;
+    if(!hasMoves(g.turn))return fin(0,'لا توجد حركات متاحة');
+  }
+  render();maybeAI();
+}
+function fin(w,why){
+  G.over=true;clearInterval(tm);why+=reward(w);sfx(w&&G.ai&&w==G.aiP?'l':'w');
+  $('et').textContent=w?'الفائز: '+N[w]+' 🏆':'تعادل 🤝';
+  $('el').textContent=w?'الخاسر: '+N[3-w]:'';
+  $('er').textContent='السبب: '+why;
+  render();ov('ovE');
+}
+function pause(){
+  if(G.train)return home();
+  G.paused=true;ov('ovP');
+}
+function resume(){G.paused=false;last=Date.now();hideOv()}
+function resign(){
+  const loser=G.ai?3-G.aiP:G.turn; // في وضع AI اللاعب هو الأسود
+  G.paused=false;fin(3-loser,'استسلام '+N[loser]);
+}
+
+/* ===== 6) الذكاء الاصطناعي السهل ===== */
+/* كل الأدوار الممكنة للاعب p: خطوة، أو أكلة، أو سلسلة أكل (مع خيار التوقف) */
+const cp=b=>b.map(r=>r.slice());
+function turns(b,p){
+  const out=[];
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++)if(b[r][c]==p){
+    moves(b,r,c,p).s.forEach(x=>{const n=cp(b);n[r][c]=0;n[x[0]][x[1]]=p;out.push({b:n,f:[r,c],path:[x],caps:0})});
+    chn(b,r,c,p,[r,c],[],0,out);
+  }
+  return out.sort((a,b)=>b.caps-a.caps);
+}
+function chn(b,r,c,p,f,path,caps,out){
+  moves(b,r,c,p).j.forEach(x=>{
+    const n=cp(b);n[r][c]=0;n[x[2]][x[3]]=0;n[x[0]][x[1]]=p;
+    const pa=path.concat([[x[0],x[1]]]);
+    out.push({b:n,f,path:pa,caps:caps+1});
+    chn(n,x[0],x[1],p,f,pa,caps+1,out);
+  });
+}
+// البحث: يحسب قيمة اللوحة للاعب p بعد التفكير d أدوار (Negamax + Alpha-Beta)
+let nodes=0,dl=0,timeUp=false;
+function nm(b,p,d,al,be){
+  let a=0,o=0;
+  for(const r of b)for(const v of r){if(v==p)a++;else if(v)o++}
+  if(!o)return 50+d;
+  if(!a)return -50-d;
+  if(d==0||timeUp)return a-o;
+  if(++nodes%512==0&&Date.now()>dl)timeUp=true;
+  const T=turns(b,p);
+  if(!T.length)return a-o;
+  let best=-99;
+  for(const t of T){
+    const v=-nm(t.b,3-p,d-1,-be,-al);
+    if(v>best)best=v;
+    if(best>al)al=best;
+    if(al>=be)break;
+  }
+  return best;
+}
+const mk=t=>t.f.join(',')+'>'+t.path.map(x=>x.join(',')).join('>');
+function maybeAI(){
+  const g=G;
+  if(g.ai&&g.turn==g.aiP&&!g.over)setTimeout(()=>{if(G===g)aiMove()},800);
+}
+function aiMove(){
+  const g=G,p=g.aiP;
+  if(g.over)return;
+  if(g.paused)return setTimeout(()=>{if(G===g)aiMove()},500);
+  const T=turns(g.b,p);
+  if(!T.length)return endTurn();
+  const lv=g.lvl,key=g.b.flat().join('');
+  let ch;
+  if(lv==1||(lv==4&&Math.random()<Math.max(.05,.9-.017*S.ai.lv))){ // سهل: عشوائي
+    const C=T.filter(t=>t.caps);
+    ch=pick(C.length&&Math.random()<.5?C:T);
+  }else{
+    const L=S.ai.lv; // مستوى التعلّم (يزداد ولا ينقص)
+    const maxD=lv==2?2:lv==3?8:Math.min(6,2+Math.floor(L/5));
+    dl=Date.now()+(lv==3?1800:lv==4?600+L*40:300);timeUp=false;
+    
+    const bad=S.ai.bad[key]||{};
+    let sc=null;
+    for(let d=1;d<=maxD;d++){ // تعميق تدريجي
+      nodes=0;
+      const cur=T.map(t=>-nm(t.b,3-p,d-1,-99,99)-(lv==4?(bad[mk(t)]||0)*3:0));
+      if(timeUp&&d>1)break;
+      sc=cur;
+    }
+    const mx=Math.max(...sc);
+    ch=pick(T.filter((t,i)=>sc[i]==mx));
+  }
+  if(lv==4)g.hist.push({k:key,m:mk(ch)});
+  g.sel=ch.f;g.plan=ch.path.slice(1);
+  const f=ch.path[0];
+  ch.caps?jump(moves(g.b,ch.f[0],ch.f[1],p).j.find(x=>x[0]==f[0]&&x[1]==f[1])):step(f[0],f[1]);
+}
+
+/* ===== المكافآت والتعلّم ===== */
+function reward(w){
+  const g=G;if(!g.ai)return'';
+  const won=w&&w!=g.aiP;let add=0,t='';
+  const h=g.b.flat().filter(v=>v&&v!=g.aiP).length;
+  S.st.g++;if(won)S.st.w++;else if(w)S.st.l++;else S.st.d++;
+  if(g.lvl>=2&&!g.daily){
+    if((g.maxTrap||0)>=3)S.st.s3++;if((g.maxTrap||0)>=5)S.st.s5++;
+    if(won){if(12-h<=2)S.st.d5++;if((g.minDiff||0)<=-4)S.st.c++}
+  }
+  if(g.lvl==4){
+    const a=S.ai;a.games++;
+    if(won){ // هُزم الذكاء: يتذكر آخر حركاته كأخطاء ويزداد عمق تفكيره
+      a.lv=Math.min(50,a.lv+1);
+      g.hist.slice(-10).forEach(h=>{const m=a.bad[h.k]=a.bad[h.k]||{};m[h.m]=(m[h.m]||0)+1});
+      t=' — الذكاء تعلّم من خسارته!';
+    }
+    const ks=Object.keys(a.bad);ks.slice(0,Math.max(0,ks.length-400)).forEach(k=>delete a.bad[k]);
+  }
+  if(won){
+    if(g.daily){if(S.daily!=today()){S.daily=today();add=30}}
+    else add=[0,5,10,15,25][g.lvl];
+    S.coins+=add;if(add)t+=' — ربحت '+add+' 🪙';
+  }
+  save();return t;
+}
+
+/* ===== التحدي اليومي: وضعية ثابتة لكل يوم ===== */
+const today=()=>new Date().toLocaleDateString('en-CA');
+function rng(s){return()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function startDaily(){
+  clearInterval(tm);hideOv();
+  const R=rng(+today().replace(/-/g,'')),b=Array.from({length:5},()=>Array(5).fill(0));
+  for(const p of[1,2])for(let i=0;i<5;){const r=Math.floor(R()*5),c=Math.floor(R()*5);if(!b[r][c]){b[r][c]=p;i++}}
+  G=newGame({ai:true,aiP:2,lvl:3,daily:true,hist:[],mins:5,b});
+  G.t=[3e5,3e5];G.turn=1;
+  document.body.classList.remove('train');
+  show('game');render();
+  toast(S.daily==today()?'أنجزت تحدي اليوم (يمكنك اللعب للتسلية)':'تحدي اليوم: تغلّب على الأسود!');
+  last=Date.now();tm=setInterval(tick,250);
+}
+
+/* ===== الحفظ، العملات، والمتجر ===== */
+let S={coins:0,own:['circle','w','b','wood'],skin:{1:['circle','w'],2:['circle','b']},daily:'',theme:'wood',st:{g:0,w:0,l:0,d:0,s3:0,s5:0,d5:0,c:0},ai:{lv:0,games:0,bad:{}}};
+try{Object.assign(S,JSON.parse(localStorage.getItem('sa1')||'{}'))}catch(e){}
+if(!S.own.includes('wood'))S.own.push('wood');
+const save=()=>{try{localStorage.setItem('sa1',JSON.stringify(S))}catch(e){}};
+const coinsUI=()=>{$('coins').textContent=S.coins};
+// الأشكال [id، اسم، سعر، قص CSS، رمز] — للتجميل فقط ولا تعطي أي ميزة
+const SH=[['circle','دائرة',0,'',''],
+ ['diamond','ماسة',60,'polygon(50% 0,100% 50%,50% 100%,0 50%)',''],
+ ['star','نجمة',80,'polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)',''],
+ ['shield','درع',100,'polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)',''],
+ ['sword','سيف',120,'','⚔'],['spear','رمح',120,'','🔱'],['moon','هلال',140,'','☪'],['crown','تاج',160,'','♛']];
+// الألوان [id، اسم، سعر، فاتح، غامق]
+const CO=[['w','أبيض',0,'#fff','#d8cdb4'],['b','أسود',0,'#666','#111'],
+ ['gold','ذهبي',60,'#ffe58a','#b8860b'],['red','أحمر',40,'#ff8a8a','#a01818'],
+ ['blue','أزرق',40,'#8ab8ff','#1d4fa0'],['green','أخضر',40,'#8affb0','#16803c'],
+ ['pur','بنفسجي',50,'#d8a8ff','#6a1fa8'],['teal','فيروزي',50,'#9ff','#0a7a7a']];
+function pi(sh,co,s){
+  const a=SH.find(x=>x[0]==sh)||SH[0],c=CO.find(x=>x[0]==co)||CO[0];
+  return`<i class="p${s?' s':''}" style="background:radial-gradient(circle at 35% 30%,${c[3]},${c[4]});${a[3]?'clip-path:'+a[3]+';border-radius:0;':''}color:${co=='w'||co=='gold'?'#222':'#fff'}">${a[4]}</i>`;
+}
+const pc=(v,s)=>pi(S.skin[v][0],S.skin[v][1],s);
+function shop(){
+  $('co2').textContent=S.coins;
+  const row=(t,x,pv)=>`<div class="card" style="display:flex;align-items:center;gap:8px"><span style="width:42px;height:42px;display:flex">${pv}</span><b style="flex:1">${x[1]}</b>`+
+   (S.own.includes(x[0])?`<button class="ch" onclick="use('${t}','${x[0]}',1)">أبيض</button><button class="ch" onclick="use('${t}','${x[0]}',2)">أسود</button>`
+   :`<button class="ch" onclick="buy('${x[0]}',${x[2]})">${x[2]} 🪙</button>`)+'</div>';
+  $('shopc').innerHTML='<h3>الأشكال</h3>'+SH.map(x=>row('s',x,pi(x[0],'gold'))).join('')+'<h3>الألوان</h3>'+CO.map(x=>row('c',x,pi('circle',x[0]))).join('')+'<h3>الرقعة</h3>'+TH.map(trow).join('');
+  show('shop');
+}
+function buy(id,pr){if(S.coins<pr)return toast('عملاتك لا تكفي');S.coins-=pr;S.own.push(id);save();shop()}
+function use(t,id,side){S.skin[side][t=='s'?0:1]=id;save();toast('تم الاختيار')}
+/* ===== أسماء الحركات والمكافآت ===== */
+const mvC=()=>{const g=G;return g.daily?5:[0,5,10,20,S.ai.lv>6?20:0][g.lvl]||0};
+function gain(n){
+  const g=G;if(g.got[n])return;g.got[n]=1; // مرة واحدة لكل اسم في المباراة
+  const v=mvC();S.coins+=v;save();toast('⚔ '+n+(v?' +'+v+' 🪙':''));
+}
+const trapped=(b,p)=>{let n=0;for(let r=0;r<5;r++)for(let c=0;c<5;c++)if(b[r][c]==p){const m=moves(b,r,c,p);if(!m.s.length&&!m.j.length)n++}return n};
+function award(g){ // عند نهاية دور اللاعب
+  if(!g.ai||g.turn==g.aiP||g.train)return;
+  const i=g.info,f=g.b.flat();
+  g.maxTrap=Math.max(g.maxTrap||0,trapped(g.b,g.aiP)); // الحصار
+  g.minDiff=Math.min(g.minDiff||0,f.filter(v=>v&&v!=g.aiP).length-f.filter(v=>v==g.aiP).length);
+  let n=null;
+  if(i.caps>=3)n='الصاعقة';else if(i.caps==2)n=i.turned?'الالتفاف':'الضربة المزدوجة';else if(i.caps==1)n='القفزة';
+  if(n)gain(n);
+  if(i.caps&&!g.first){g.first=1;gain('الضربة الأولى')}
+}
+/* ===== الصوت ===== */
+let AC=null;
+function sfx(t){
+  if(S.mute)return;
+  try{
+    AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+    const F={m:[440],c:[300,200],w:[523,659,784],l:[300,220,160]}[t];
+    F.forEach((hz,i)=>{const o=AC.createOscillator(),g=AC.createGain(),T=AC.currentTime+i*.12;
+      o.type='triangle';o.frequency.value=hz;g.gain.setValueAtTime(.15,T);g.gain.exponentialRampToValueAtTime(.001,T+.2);
+      o.connect(g);g.connect(AC.destination);o.start(T);o.stop(T+.22)});
+  }catch(e){}
+}
+const sndUI=()=>{$('snd').textContent=S.mute?'🔇 الصوت متوقف':'🔊 الصوت يعمل'};
+/* ===== مظاهر الرقعة [id، اسم، سعر، خانة1، خانة2، حدود، خلفية] ===== */
+const TH=[['wood','خشبية',0,'#c9a56a','#b88f52','#0b1426','#14213d'],['dark','داكنة',100,'#4a505e','#383d49','#05070b','#0d0f14'],
+ ['desert','صحراوية',130,'#ecd39f','#d8b46e','#6b4423','#5a3a1a'],['modern','عصرية',150,'#eef2f5','#cdd8e0','#2b3a4a','#2b3a4a'],
+ ['arab','زخرفية',200,'#2f7f78','#1f5a55','#e0b04a','#12302d'],['fut','مستقبلية',250,'#1b2a5e','#0f1a44','#27e3ff','#05070f']];
+function theme(id){const t=TH.find(x=>x[0]==id)||TH[0],r=document.documentElement.style;r.setProperty('--cell1',t[3]);r.setProperty('--cell2',t[4]);r.setProperty('--bd',t[5]);r.setProperty('--bg',t[6])}
+function trow(x){
+  return`<div class="card" style="display:flex;align-items:center;gap:8px"><span style="width:42px;height:42px;display:flex"><i style="flex:1;background:${x[3]}"></i><i style="flex:1;background:${x[4]}"></i></span><b style="flex:1">${x[1]}</b>`+
+  (S.own.includes(x[0])?`<button class="ch" onclick="setTh('${x[0]}')">استخدم</button>`:`<button class="ch" onclick="buy('${x[0]}',${x[2]})">${x[2]} 🪙</button>`)+'</div>';
+}
+function setTh(id){S.theme=id;theme(id);save();toast('تم تغيير الرقعة')}
+/* ===== الملف الشخصي والألقاب ===== */
+const TT=[['🏰 ملك الحصار',()=>S.st.s3>=10,'حاصر 3 أحجار في لحظة (10 مرات)'],['💥 صاحب الحصار المدمر',()=>S.st.s5>=1,'حاصر 5 أحجار أو أكثر'],
+ ['🛡 ملك الدفاع',()=>S.st.d5>=5,'افز وقد خسرت حجرين أو أقل (5 مرات)'],['🧱 صاحب الدفاع القوي',()=>S.st.c>=1,'افز بعد تأخر 4 أحجار']];
+function profile(){
+  const t=S.st;
+  $('pc').innerHTML=`<div class="card"><h3>الإحصائيات (ضد الذكاء)</h3>المباريات: ${t.g}<br>الفوز: ${t.w} — الخسارة: ${t.l} — التعادل: ${t.d}<br>🧠 مستوى تعلّم الذكاء: ${S.ai.lv} / 50<br>🪙 ${S.coins}</div><div class="card"><h3>الألقاب</h3>`+
+   TT.map(x=>x[1]()?`<b>${x[0]}</b> ✅<br>`:`<span style="opacity:.55">${x[0]} — ${x[2]}</span><br>`).join('')+'</div>';
+  show('prof');
+}
+coinsUI();theme(S.theme);sndUI();
+
+/* ===== 7) الرسم ===== */
+function render(){
+  const g=G,p=g.turn;
+  let T=[];
+  if(g.sel){const m=moves(g.b,g.sel[0],g.sel[1],p);T=(g.chain?[]:m.s).concat(m.j)}
+  let h='';
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){
+    const v=g.b[r][c],s=g.sel&&g.sel[0]==r&&g.sel[1]==c,t=T.some(x=>x[0]==r&&x[1]==c);
+    h+=`<div class="c${t?' h':''}" onclick="tap(${r},${c})">${v?pc(v,s):''}</div>`;
+  }
+  $('bd').innerHTML=h;
+  if(g.mv){ // حركة انزلاق الحجر من مكانه القديم
+    const[a,k,r,c]=g.mv,el=$('bd').children[r*5+c].firstElementChild;g.mv=null;
+    if(el){el.style.setProperty('--dx',(k-c)*128+'%');el.style.setProperty('--dy',(a-r)*128+'%');el.classList.add('sl')}
+  }
+  $('n1').textContent=g.b.flat().filter(v=>v==1).length;
+  $('n2').textContent=g.b.flat().filter(v=>v==2).length;
+  $('stp').style.display=g.chain&&!g.over?'block':'none';
+  $('st').textContent=g.train?ST[g.stage].m:g.chain?'يمكنك مواصلة الأكل أو التوقف':g.sel?'اختر الخانة المضيئة':'دور '+N[p]+' — اختر حجرًا';
+  if(!g.train)clocks();
+}
+
+/* ===== 8) التدريب (5 مراحل) ===== */
+// كل مرحلة: l = الأحجار [صف، عمود، لاعب]، m = الرسالة، ok = شرط النجاح
+const ST=[
+  {l:[[2,1,1]],m:'1/5: اضغط الحجر ثم الخانة المضيئة (خانة واحدة)',ok:i=>i.stepped},
+  {l:[[2,1,1],[2,2,2]],m:'2/5: اقفز فوق الحجر الأسود لتأكله',ok:i=>i.caps>=1},
+  {l:[[2,0,1],[2,1,2]],m:'3/5: الأكل اختياري! تحرّك خانة دون أن تأكل',ok:i=>i.stepped},
+  {l:[[2,0,1],[2,1,2],[2,3,2]],m:'4/5: كُل حجرين متتابعين',ok:i=>i.caps>=2},
+  {l:[[4,0,1],[3,0,2],[2,1,2]],m:'5/5: كُل للأعلى ثم غيّر الاتجاه لليمين',ok:i=>i.caps>=2}
+];
+function startTrain(){
+  clearInterval(tm);hideOv();
+  G=newGame({train:true,stage:0});
+  document.body.classList.add('train');
+  show('game');loadStage();
+}
+function loadStage(){
+  const g=G;
+  g.b=Array.from({length:5},()=>Array(5).fill(0));
+  ST[g.stage].l.forEach(([r,c,p])=>g.b[r][c]=p);
+  g.turn=1;g.chain=null;g.sel=null;g.info={caps:0,stepped:false};
+  render();
+}
+function trainCheck(){
+  const g=G,ok=ST[g.stage].ok(g.info);
+  if(!ok){toast('حاول مرة أخرى');return loadStage()}
+  g.stage++;
+  if(g.stage>=ST.length){render();return ov('ovT')}
+  toast('أحسنت!');loadStage();
+}
+
+/* ===== 9) صفحة كيف تلعب؟ ===== */
+const mb=a=>`<div class="mb" style="grid-template-columns:repeat(${a[0].length},1fr)">`+a.flat().map(v=>`<div>${v?pc(v):''}</div>`).join('')+'</div>';
+const HOW=[
+  ['الهدف','أزل جميع أحجار الخصم.',''],
+  ['ترتيب البداية','لكل لاعب 12 حجرًا، والخانة الوسطى فارغة.',mb(startBoard())],
+  ['الحركة','الحجر يتحرك خانة واحدة فقط: أعلى أو أسفل أو يمين أو يسار. لا حركة قطرية.',''],
+  ['الأكل','اقفز فوق حجر الخصم المجاور إلى الخانة الفارغة التي بعده، فيُزال حجره. لا أكل قطري.',mb([[1,2,0]])+'←'+mb([[0,0,1]])],
+  ['الأكل اختياري','لست مجبرًا على الأكل. تستطيع التحرك بدلًا منه.',''],
+  ['الأكل المتتابع','بعد الأكل، إن وُجدت أكلة أخرى فيمكنك المواصلة أو التوقف، ويمكنك تغيير الاتجاه بين الأكلات.',''],
+  ['الفوز والاستسلام','تفوز بإزالة كل أحجار الخصم. وإذا استسلم أحد اللاعبين فاز الخصم مباشرة.',''],
+  ['الوقت','اختر 5 أو 10 أو 15 دقيقة لكل لاعب. إذا انتهى وقتك خسرت.',''],
+  ['قاعدة الخمس دقائق','في مباريات 10 و15 دقيقة فقط: إن مرّت 5 دقائق متواصلة دون أي أكلة تنتهي المباراة بالتعادل. وكل أكلة تعيد العدّاد من الصفر.','']
+];
+function openHow(from){
+  prev=from;hideOv();
+  $('howc').innerHTML=HOW.map((x,i)=>`<div class="card"><h3>${i+1}. ${x[0]}</h3>${x[1]}<div style="text-align:center">${x[2]}</div></div>`).join('');
+  show('how');
+}
+function back(){
+  show(prev);
+  if(prev=='game'&&G&&G.paused)ov('ovP');
+}
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+</script>
+</body>
+</html>
